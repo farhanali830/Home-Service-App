@@ -142,15 +142,16 @@ class ProviderViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // Register/Sync into Firebase Authentication user list
+                // Register/Sync into Firebase Authentication user list before Firestore reads
                 try {
                     val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
-                    auth.createUserWithEmailAndPassword(email, "GooglePass_${email.take(5)}")
-                        .addOnCompleteListener { t ->
-                            if (!t.isSuccessful) {
-                                auth.signInWithEmailAndPassword(email, "GooglePass_${email.take(5)}")
-                            }
+                    if (auth.currentUser == null) {
+                        try {
+                            auth.signInWithEmailAndPassword(email, "GooglePass_${email.take(5)}").await()
+                        } catch (_: Exception) {
+                            auth.createUserWithEmailAndPassword(email, "GooglePass_${email.take(5)}").await()
                         }
+                    }
                 } catch (ae: Exception) {
                     ae.printStackTrace()
                 }

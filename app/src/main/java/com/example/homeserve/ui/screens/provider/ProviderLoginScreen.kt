@@ -45,7 +45,7 @@ fun ProviderLoginScreen(
     var fallbackErrorMsg by remember { mutableStateOf("") }
 
     // Google Sign-In SDK Configuration
-    val webClientId = "35163826001-v4s9m1s8p5gf777a2m8nv3u388idqqu6.apps.googleusercontent.com"
+    val webClientId = "35163826001-0ap03b1n7bc3cbc5km7naksd4bqgbida.apps.googleusercontent.com"
     val gso = remember {
         GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(webClientId)

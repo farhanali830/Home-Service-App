@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class AdminViewModel : ViewModel() {
     private val repository = FirestoreRepository()
@@ -75,11 +76,30 @@ class AdminViewModel : ViewModel() {
 
     fun loadDashboardData() {
         if (!_isAdminLoggedIn.value) return
-        viewModelScope.launch {
-            repository.seedDatabaseIfNeeded()
-        }
-
         _isLoading.value = true
+
+        viewModelScope.launch {
+            try {
+                val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+                if (auth.currentUser == null) {
+                    val email = _adminEmail.value.ifBlank { "admin@homeserve.com" }
+                    try {
+                        auth.signInWithEmailAndPassword(email, "AdminPass_123").await()
+                    } catch (_: Exception) {
+                        auth.createUserWithEmailAndPassword(email, "AdminPass_123").await()
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+
+            repository.seedDatabaseIfNeeded()
+            startAdminListeners()
+        }
+    }
+
+    private fun startAdminListeners() {
+        if (!_isAdminLoggedIn.value) return
 
         val adminId = _adminEmail.value.replace("[^a-zA-Z0-9]".toRegex(), "_")
 
